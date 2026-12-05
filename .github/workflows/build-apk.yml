@@ -8,6 +8,7 @@ on:
         type: choice
         default: jarvis_wg_glos-medium
         options:
+          - jarvis_wg_glos-medium-int8
           - jarvis_wg_glos-medium
           - gosia-medium
           - darkman-medium
