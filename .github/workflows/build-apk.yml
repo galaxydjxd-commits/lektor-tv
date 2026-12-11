@@ -1,7 +1,18 @@
-name: Zbuduj APK 03
+name: Zbuduj APK
 
 on:
   workflow_dispatch:
+    inputs:
+      glos:
+        description: Glos lektora
+        type: choice
+        default: jarvis_wg_glos-medium
+        options:
+          - jarvis_wg_glos-medium
+          - jarvis_wg_glos-medium-int8
+          - gosia-medium
+          - darkman-medium
+          - mc_speech-medium
 
 jobs:
   apk:
@@ -15,13 +26,15 @@ jobs:
       - name: Rozpakuj projekt
         run: unzip -q LektorTV.zip
       - name: Pobierz glos
+        env:
+          GLOS: ${{ inputs.glos }}
         run: |
-          curl -fL -o voice.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pl_PL-jarvis_wg_glos-medium-int8.tar.bz2
+          curl -fL -o voice.tar.bz2 "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pl_PL-$GLOS.tar.bz2"
           tar xjf voice.tar.bz2 --strip-components=1 -C LektorTV/app/src/main/assets/voice
       - name: Zbuduj
         working-directory: LektorTV
         run: bash gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: LektorTV-03
+          name: LektorTV-apk
           path: LektorTV/app/build/outputs/apk/debug/app-debug.apk
