@@ -38,10 +38,21 @@ jobs:
         run: |
           V=LektorTV/app/src/main/assets/voice
           mkdir -p $V
-          BASE=https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/bass/high
-          curl -fL -o $V/pl_PL-bass-high.onnx "$BASE/pl_PL-bass-high.onnx"
-          curl -fL -o pl_PL-bass-high.onnx.json "$BASE/pl_PL-bass-high.onnx.json"
-          curl -fL -o espeak.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/espeak-ng-data.tar.bz2
+          echo "--- lista plikow na Hugging Face ---"
+          curl -sL "https://huggingface.co/api/models/rhasspy/piper-voices/tree/main/pl/pl_PL/bass/high" | tee tree.json | head -c 1500 || true
+          echo
+          get() {
+            for BASE in \
+              "https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/bass/high" \
+              "https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/bass/high" ; do
+              curl -fL --retry 3 --retry-delay 3 -o "$2" "$BASE/$1?download=true" && return 0
+            done
+            echo "NIE POBRANO $1"; return 1
+          }
+          get pl_PL-bass-high.onnx $V/pl_PL-bass-high.onnx
+          get pl_PL-bass-high.onnx.json pl_PL-bass-high.onnx.json
+          echo "--- espeak ---"
+          curl -fL --retry 3 -o espeak.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/espeak-ng-data.tar.bz2 || { echo "NIE POBRANO espeak-ng-data"; exit 1; }
           tar xjf espeak.tar.bz2 -C $V
           pip install onnx==1.17.0
           python3 - <<'PY'
